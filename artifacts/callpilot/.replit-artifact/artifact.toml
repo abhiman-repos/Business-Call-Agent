@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "CallPilot - AI Call Agent Platform"
+version = "1.0.0"
+id = "artifacts/callpilot"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18777
+
+[services.development]
+run = "pnpm --filter @workspace/callpilot run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/callpilot", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/callpilot/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18777"
+BASE_PATH = "/"

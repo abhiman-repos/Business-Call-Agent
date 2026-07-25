@@ -3,20 +3,30 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: CallPilot - AI Call Agent Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: businesses
+    description: Business management
+  - name: agents
+    description: AI agent management
+  - name: phone-numbers
+    description: Phone number management
+  - name: calls
+    description: Call log management
+  - name: training
+    description: Agent training file management
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +34,391 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Businesses ──────────────────────────────────────────────────────────────
+  /businesses:
+    get:
+      operationId: listBusinesses
+      tags: [businesses]
+      summary: List all businesses for current user
+      responses:
+        "200":
+          description: List of businesses
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Business"
+    post:
+      operationId: createBusiness
+      tags: [businesses]
+      summary: Create a new business
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+
+  /businesses/{id}:
+    get:
+      operationId: getBusiness
+      tags: [businesses]
+      summary: Get a business by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Business
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateBusiness
+      tags: [businesses]
+      summary: Update a business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BusinessUpdate"
+      responses:
+        "200":
+          description: Updated business
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Business"
+        "404":
+          description: Not found
+
+  /businesses/{id}/dashboard:
+    get:
+      operationId: getBusinessDashboard
+      tags: [businesses]
+      summary: Get dashboard summary for a business
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  # ── Agents ───────────────────────────────────────────────────────────────────
+  /businesses/{businessId}/agents:
+    get:
+      operationId: listAgents
+      tags: [agents]
+      summary: List agents for a business
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of agents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Agent"
+    post:
+      operationId: createAgent
+      tags: [agents]
+      summary: Create a new agent
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+
+  /agents/{id}:
+    get:
+      operationId: getAgent
+      tags: [agents]
+      summary: Get agent by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateAgent
+      tags: [agents]
+      summary: Update an agent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentUpdate"
+      responses:
+        "200":
+          description: Updated agent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Agent"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteAgent
+      tags: [agents]
+      summary: Delete an agent
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Phone Numbers ─────────────────────────────────────────────────────────────
+  /businesses/{businessId}/phone-numbers:
+    get:
+      operationId: listPhoneNumbers
+      tags: [phone-numbers]
+      summary: List phone numbers for a business
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of phone numbers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PhoneNumber"
+    post:
+      operationId: createPhoneNumber
+      tags: [phone-numbers]
+      summary: Add a phone number
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PhoneNumberInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PhoneNumber"
+
+  /phone-numbers/{id}:
+    delete:
+      operationId: deletePhoneNumber
+      tags: [phone-numbers]
+      summary: Remove a phone number
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  # ── Calls ─────────────────────────────────────────────────────────────────────
+  /businesses/{businessId}/calls:
+    get:
+      operationId: listCalls
+      tags: [calls]
+      summary: List call logs for a business
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of calls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CallLog"
+
+  /businesses/{businessId}/calls/stats:
+    get:
+      operationId: getCallStats
+      tags: [calls]
+      summary: Get call statistics for a business
+      parameters:
+        - name: businessId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Call statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallStats"
+
+  /calls/{id}:
+    get:
+      operationId: getCall
+      tags: [calls]
+      summary: Get call details by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Call log
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CallLog"
+        "404":
+          description: Not found
+
+  # ── Training Files ────────────────────────────────────────────────────────────
+  /agents/{agentId}/training-files:
+    get:
+      operationId: listTrainingFiles
+      tags: [training]
+      summary: List training files for an agent
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of training files
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrainingFile"
+    post:
+      operationId: createTrainingFile
+      tags: [training]
+      summary: Register a training file for an agent
+      parameters:
+        - name: agentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TrainingFileInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TrainingFile"
+
+  /training-files/{id}:
+    delete:
+      operationId: deleteTrainingFile
+      tags: [training]
+      summary: Delete a training file
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +429,294 @@ components:
       required:
         - status
 
+    # ── Business ──────────────────────────────────────────────────────────────
+    Business:
+      type: object
+      required: [id, userId, name, type, location, setupComplete, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        location:
+          type: string
+        description:
+          type: ["string", "null"]
+        services:
+          type: array
+          items:
+            type: string
+        website:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        setupComplete:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    BusinessInput:
+      type: object
+      required: [name, type, location]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        type:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+        website:
+          type: string
+        phone:
+          type: string
+        setupComplete:
+          type: boolean
+
+    BusinessUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+        location:
+          type: string
+        description:
+          type: string
+        services:
+          type: array
+          items:
+            type: string
+        website:
+          type: string
+        phone:
+          type: string
+        setupComplete:
+          type: boolean
+
+    # ── Agent ─────────────────────────────────────────────────────────────────
+    Agent:
+      type: object
+      required: [id, businessId, name, voice, language, status, createdAt]
+      properties:
+        id:
+          type: integer
+        businessId:
+          type: integer
+        name:
+          type: string
+        systemPrompt:
+          type: ["string", "null"]
+        voice:
+          type: string
+        language:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive, training]
+        totalCalls:
+          type: integer
+        resolvedRate:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    AgentInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        systemPrompt:
+          type: string
+        voice:
+          type: string
+        language:
+          type: string
+        status:
+          type: string
+
+    AgentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        systemPrompt:
+          type: string
+        voice:
+          type: string
+        language:
+          type: string
+        status:
+          type: string
+
+    # ── PhoneNumber ───────────────────────────────────────────────────────────
+    PhoneNumber:
+      type: object
+      required: [id, businessId, number, type, status, createdAt]
+      properties:
+        id:
+          type: integer
+        businessId:
+          type: integer
+        agentId:
+          type: ["integer", "null"]
+        number:
+          type: string
+        type:
+          type: string
+          enum: [inbound, outbound]
+        label:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+
+    PhoneNumberInput:
+      type: object
+      required: [number, type]
+      properties:
+        number:
+          type: string
+        type:
+          type: string
+        agentId:
+          type: integer
+        label:
+          type: string
+        status:
+          type: string
+
+    # ── CallLog ───────────────────────────────────────────────────────────────
+    CallLog:
+      type: object
+      required: [id, businessId, callerId, direction, status, createdAt]
+      properties:
+        id:
+          type: integer
+        businessId:
+          type: integer
+        agentId:
+          type: ["integer", "null"]
+        callerId:
+          type: string
+        callerName:
+          type: ["string", "null"]
+        direction:
+          type: string
+          enum: [inbound, outbound]
+        status:
+          type: string
+          enum: [completed, missed, failed, in_progress]
+        durationSeconds:
+          type: ["integer", "null"]
+        transcript:
+          type: ["string", "null"]
+        resolved:
+          type: boolean
+        topic:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    CallStats:
+      type: object
+      required: [totalCalls, completedCalls, missedCalls, avgDurationSeconds, resolvedRate, callsToday, callsThisWeek]
+      properties:
+        totalCalls:
+          type: integer
+        completedCalls:
+          type: integer
+        missedCalls:
+          type: integer
+        avgDurationSeconds:
+          type: number
+        resolvedRate:
+          type: number
+        callsToday:
+          type: integer
+        callsThisWeek:
+          type: integer
+
+    # ── TrainingFile ──────────────────────────────────────────────────────────
+    TrainingFile:
+      type: object
+      required: [id, agentId, name, fileType, fileSize, status, createdAt]
+      properties:
+        id:
+          type: integer
+        agentId:
+          type: integer
+        name:
+          type: string
+        fileType:
+          type: string
+          enum: [pdf, csv, txt, docx]
+        fileSize:
+          type: integer
+        status:
+          type: string
+          enum: [processing, ready, error]
+        extractedText:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    TrainingFileInput:
+      type: object
+      required: [name, fileType, fileSize]
+      properties:
+        name:
+          type: string
+        fileType:
+          type: string
+        fileSize:
+          type: integer
+        extractedText:
+          type: string
+
+    # ── Dashboard ─────────────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalCalls, totalAgents, activeAgents, resolvedRate, callsToday, callsThisWeek, recentCalls, topAgents]
+      properties:
+        totalCalls:
+          type: integer
+        totalAgents:
+          type: integer
+        activeAgents:
+          type: integer
+        resolvedRate:
+          type: number
+        callsToday:
+          type: integer
+        callsThisWeek:
+          type: integer
+        avgDurationSeconds:
+          type: number
+        recentCalls:
+          type: array
+          items:
+            $ref: "#/components/schemas/CallLog"
+        topAgents:
+          type: array
+          items:
+            $ref: "#/components/schemas/Agent"
